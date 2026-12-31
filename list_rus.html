@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>list of cartoons</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Geologica:wght,CRSV@100..900,0&family=WDXL+Lubrifont+SC&display=swap" rel="stylesheet">
+
+	<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: "Geologica", sans-serif;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+
+        }
+
+        .top-bar {
+            flex: 0 0 auto;
+            padding: 12px 20px;
+            background: #424284;
+            text-align: center;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 24px;
+            background: #a4f183;
+            color: #424284;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #ba58c2;
+        }
+
+        .viewer {
+            flex: 1 1 auto;
+            position: relative;
+            overflow: hidden;
+            background: #424284;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .viewer.dragging {
+            cursor: grabbing;
+        }
+
+        .viewer img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform-origin: 0 0;
+            user-select: none;
+            -webkit-user-drag: none;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="syphalis_rus.html" class="back-btn">обратно</a>
+    </div>
+
+    <div class="viewer" id="viewer">
+        <img src="list.png" alt="list" id="img">
+    </div>
+
+    <script>
+        (function () {
+            const viewer = document.getElementById('viewer');
+            const img = document.getElementById('img');
+
+            let scale = 1;
+            let tx = 0;
+            let ty = 0;
+
+            const MIN_SCALE = 0.2;
+            const MAX_SCALE = 10;
+
+            function applyTransform() {
+                img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+            }
+
+            function fitImage() {
+                const vw = viewer.clientWidth;
+                const vh = viewer.clientHeight;
+                const iw = img.naturalWidth;
+                const ih = img.naturalHeight;
+
+                if (!iw || !ih) return;
+
+                scale = Math.min(vw / iw, vh / ih, 1);
+                tx = (vw - iw * scale) / 2;
+                ty = (vh - ih * scale) / 2;
+                applyTransform();
+            }
+
+            if (img.complete) {
+                fitImage();
+            } else {
+                img.addEventListener('load', fitImage);
+            }
+
+            window.addEventListener('resize', fitImage);
+
+            viewer.addEventListener('wheel', function (e) {
+                e.preventDefault();
+
+                const rect = viewer.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+                const my = e.clientY - rect.top;
+
+
+                const imgX = (mx - tx) / scale;
+                const imgY = (my - ty) / scale;
+
+
+                const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+                let newScale = scale * factor;
+                newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newScale));
+
+                tx = mx - imgX * newScale;
+                ty = my - imgY * newScale;
+                scale = newScale;
+
+                applyTransform();
+            }, { passive: false });
+
+            let dragging = false;
+            let startX = 0, startY = 0;
+            let startTx = 0, startTy = 0;
+
+            viewer.addEventListener('pointerdown', function (e) {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+                dragging = true;
+                viewer.classList.add('dragging');
+                startX = e.clientX;
+                startY = e.clientY;
+                startTx = tx;
+                startTy = ty;
+                viewer.setPointerCapture(e.pointerId);
+            });
+
+            viewer.addEventListener('pointermove', function (e) {
+                if (!dragging) return;
+                tx = startTx + (e.clientX - startX);
+                ty = startTy + (e.clientY - startY);
+                applyTransform();
+            });
+
+            function endDrag(e) {
+                if (!dragging) return;
+                dragging = false;
+                viewer.classList.remove('dragging');
+                if (e.pointerId !== undefined) {
+                    try { viewer.releasePointerCapture(e.pointerId); } catch (_) {}
+                }
+            }
+
+            viewer.addEventListener('pointerup', endDrag);
+            viewer.addEventListener('pointercancel', endDrag);
+        })();
+    </script>
+
+</body>
+</html>

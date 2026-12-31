@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>syphalis</title>
+	<link href="https://cdnfonts.com" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Space+Mono&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Geologica:wght,CRSV@100..900,0&family=WDXL+Lubrifont+SC&display=swap" rel="stylesheet">
+
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+@font-face {
+  font-family: 'BLOCKY Regular';
+  src: url('blocky.ttf') format('truetype');
+  font-style: normal;
+  font-display: swap;
+}
+
+a:link {
+    color: #a4f183;
+}
+
+
+a:visited {
+    color: #a4f183;
+}
+
+a:hover {
+    color: #625df5;
+}
+
+/* Ссылка в момент нажатия */
+a:active {
+    color: #625df5;
+}
+
+        body {
+            background-color: #8b61cc;
+			background-image: url('https://media.tenor.com/yGH5RwRTBwEAAAAm/stars-glitter.webp');
+              font-family: "Geologica", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            transition: background-color 0.4s ease;
+        }
+
+        body.minimized::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url('https://media.tenor.com/HslhE4dAYCIAAAAj/twilight-sparkle-mlp.gif');
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.7);
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        body.minimized::before {
+            opacity: 1;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 400px;
+            background-color: #a4f183;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.45s ease,
+                        max-height 0.45s ease;
+            transform-origin: bottom center;
+     
+        }
+
+        body.minimized .card {
+            transform: translateY(80px) scaleY(0.05);
+            opacity: 0;
+            pointer-events: none;
+            max-height: 0;
+        }
+
+        .header {
+            background-color: #424284;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .header-btn {
+            background-color: #a4f183;
+            color: #424284;
+            border: none;
+            padding: 6px 12px;
+            font-family: "Geologica", sans-serif;
+			font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .header-btn:hover {
+            opacity: 0.8;
+        }
+
+        .content {
+            padding: 30px 25px 40px;
+            text-align: center;
+            color: #424284 !important;
+        }
+
+        .title {
+            font-family: 'BLOCKY Regular', sans-serif;
+            font-size: 42px;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            color: #424284 !important;
+        }
+
+        .subtitle {
+		font-weight: 800;
+            font-size: 24px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #625df5 !important;
+        }
+
+        .socials {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .socials a {
+            color: #9367e6 !important;
+            font-size: 32px;
+            transition: transform 0.2s;
+			text-decoration: none;
+        }
+
+        .socials a:hover {
+            transform: scale(1.1);
+        }
+
+        .accordion {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+        }
+
+        .acc-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .acc-btn {
+            width: 100%;
+            border: none;
+  	        font-weight: 600;
+            padding: 20px 25px;
+            font-family: "Geologica", sans-serif;
+            font-size: 17px;
+            color: #a4f183;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s, border-radius 0.2s;
+            text-align: left;
+        }
+
+        .acc-btn:hover {
+            filter: brightness(1.05);
+            transform: translateY(-2px);
+        }
+
+        .acc-btn i {
+            font-size: 16px;
+            color: #a4f183;
+            transition: transform 0.3s ease;
+        }
+
+        .acc-item.active .acc-btn i {
+            transform: rotate(180deg);
+        }
+
+        .acc-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            background-color: rgba(60, 66, 122);
+            color: #a4f183;
+            font-size: 14px;
+            line-height: 1.5;
+            padding: 0 25px;
+        }
+
+        .acc-item.active .acc-content {
+            max-height: 5000px;
+            padding: 15px 25px 20px;
+        }
+
+        .btn-1 { background-color: #8c2e7c; }
+        .btn-2 { background-color: #ba58c2; }
+        .btn-3 { background-color: #9367e6; }
+        .btn-4 { background-color: #625df5; }
+
+  
+        .minimized-tab {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translate(-50%, 100%);
+            width: 100%;
+            max-width: 400px;
+            background-color: #3c427a;
+            color: #b2ff8c;
+            font-family: 'BLOCKY Regular', sans-serif;
+
+            font-size: 15px;
+            padding: 14px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            z-index: 2;
+            box-shadow: 0 -6px 20px rgba(0,0,0,0.1);
+            opacity: 0;
+            transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.45s ease;
+            user-select: none;
+        }
+
+        .minimized-tab:hover {
+            filter: brightness(1.08);
+        }
+
+        body.minimized .minimized-tab {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+
+        .minimized-tab .tab-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .minimized-tab .tab-hint {
+            font-size: 13px;
+            color: #c8b8e8;
+        }
+
+        .minimized-tab i {
+            color: #b2ff8c;
+        }
+		.social-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.social-link::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    margin-bottom: 8px;
+    background: #8c2e7c;
+    color: #b2ff8c;
+      font-family: "Geologica", sans-serif;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 10;
+}
+
+.social-link:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+
+	
+    </style>
+</head>
+<body>
+
+ 
+    <div class="card" id="card">
+        <div class="header">
+            <button class="header-btn" id="lang-btn">eng</button>
+            <button class="header-btn" id="close-btn">x</button>
+        </div>
+
+        <div class="content">
+            <h1 class="title">SYPHALIS</h1>
+            
+            <div class="subtitle">
+                сифалис / сиф / сифалисис<br>
+                она / её<br>
+                [ рас ] + [ социофобия ]
+            </div>
+
+            <div class="socials">
+                <a href="https://t.me/syphalis" class="social-link" data-tooltip="@syphalis" aria-label="Telegram">
+                    <i class="fa-brands fa-telegram"></i>
+                </a>
+			
+                <a href="https://discord.com/users/1264617227269832797" class="social-link" data-tooltip="@syphalisis" aria-label="Discord">
+                    <i class="fa-brands fa-discord"></i>
+                </a>
+            </div>
+
+            <div class="accordion">
+                <div class="acc-item">
+                    <button class="acc-btn btn-1">
+                        <span>мои взгляды</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                    <div class="acc-content">
+                     
+я радфем<br>
+[ не поддерживаю мужененавистничество и тфобию ]<br>
+[ за <a href="https://en.prolewiki.org/wiki/Gender_abolitionism" class="social-link" data-tooltip="отказ от гендера в обществе">гендерный аболиционизм</a> ]<br>
+<br>
+я прошипер<br>
+[ анти - контакт ]<br>
+[ не считаю, что это нужно нормализовывать в обществе ]<br>
+[ использую это как форму терапии для своих проблем ]<br>
+<br>
+я против войны (сво)<br>
+[ да, я поддерживаю сторону украины ]<br>
+[ я против действующей власти, но не против родины ]<br>
+<br>
+я атеистка<br>
+[ точнее агностик ]<br>
+[ плохо отношусь к любым религиям и псевдонаукам, таким как астрология, тарология и т.п. ]<br>
+<br>
+
+					 
+                    </div>
+                </div>
+
+                <div class="acc-item">
+                    <button class="acc-btn btn-2">
+                        <span>мои интересы</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                    <div class="acc-content">
+              
+я художница<br>
+[ работы смогу скидывать не сразу, только если получится наладить с вами близкое и длительное общение ]<br>
+[ занимаюсь/занималась другими творческими штуками, но не так серьезно, как рисованием ]<br>
+<br>
+интересуюсь по большей части анимацией, комиксами и немного играми<br>
+[ для меня это самый приятный и удобный формат ]<br>
+[ я рисую комикс, поэтому будет очень приятно, если у вас будут свои персонажи, сеттинги и проекты ]<br>
+<br>
+меня не интересуют люди с основными фд:<br>
+▹ реальных людей по типу стримеров [твич фд], ютуберов [лолофд, смп], музыкантов, айдолов и т.п.<br>
+▹ фильмов и сериалов с реальными людьми<br>
+▹ супер героев [dc, marvel]<br>
+▹ книг<br>
+<br>
+личные предпочтения:<br>
+[ про то, что мне нравится и не нравится, чтоб у вас было понимание в чём у нас совпадают вкусы ]<br>
+<br>
+очень люблю:<br>
+▹ сюжеты с женскими персонажами<br>
+▹ сочетания "детского" и "взрослого"<br>
+[ на подобии made in abyss, где дети проходят через жестокость или paswg с милой и яркой стилистикой и взрослыми темами ]<br>
+▹ необычная стилистика<br>
+[ не люблю стилистику, приближенную к реализму ]<br>
+[ да, я смотрела big mouth и мне даже такой стиль нравится больше реализма ]<br>
+▹ умных / нёрд / изобретательниц девочек<br>
+▹ юри и яой<br>
+[ хочу релейтить себя с персонажами ]<br>
+<br>
+не люблю:<br>
+▹ смотреть на реальных людей или стиль приближённый к реализму<br>
+▹ накаченных мужчин<br>
+▹ отсутствие разнообразия персонажей<br>
+[ вплане прохождение теста бекдель - это базовый минимум ]<br>
+[ желательно, чтоб женских персонажей была хотя бы половина, а сами они различались не только цветом волос, а телосложением, цветом кожи и др. ]<br>
+<br>
+можете посмотреть почти полный список сериалов и фильмов, которые я смотрела, а так же игр, в которые я играла<br>
+<a href="list_rus.html">[ перейти на страницу ]</a><br>
+
+<br>
+
+                    </div>
+                </div>
+
+                <div class="acc-item">
+                    <button class="acc-btn btn-3">
+                        <span>особенности общения</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                    <div class="acc-content">
+                      
+у меня РАС<br>
+[ растройство аутистического спектра / аутизм ]<br>
+[ самодиагностированный, из - за отсутствия возможности пойти к врачу ]<br>
+<br>
+я открыта и могу делиться с вами почти чем угодно, даже после первой минуты знакомства<br>
+[ поэтому ищу лёгкое и непринужденное общение, в котором можно говорить на любые темы без стеснения ]<br>
+[ можем рассказывать друг другу секреты и свои переживания ]<br>
+<br>
+люблю дискуссии и срачи<br>
+[ если вам есть что высказать по поводу моих мировоззрений, можем пообщаться на эту тему ]<br>
+[ взаимные оскорбления только после того как вы начинаете ]<br>
+[ не баню, даже если мы не пришли к общему мнению или заключению ]<br>
+<br>
+не боюсь nsfw тем, так что можете свободно обсуждать их со мной<br>
+* [ смотрю и рисую порно ]<br>
+* [ нормально отношусь ко всем фетишам (кроме проконтакт педофилов и зоофилов) и имею свои ]<br>
+* [ никакого dirty talk, если у нас в ближайшее время нет возможности на сексуальный контакт (не люблю отношения на расстоянии) ]<br>
+<br>
+длительность общения совершенно не имеет значения<br>
+[ могу быть как собеседником на один день, так и на бессрочный срок ]<br>
+[ мне очень легко отпускать людей ]<br>
+[ можете не стесняясь послать меня на три веселых буквы, если вам что-то не понравится ]<br>
+<br>
+есть некоторые ограничения, пока мы не станем близки<br>
+[ не делюсь тгк и другими соц. сетями ]<br>
+[ не подписываюсь на тгк и другие соц. сети ]<br>
+[ не играю вместе ]<br>
+[ всё это будет доступно, если мы станем очень хорошими друзьями ]<br>
+<br>
+готова к частому общению<br>
+[ сейчас работаю, поэтому доступна с 0am до 2pm по utc +0 / с 3am до 5pm по utc +3 / с 8am до 10pm по utc +8 ]<br>
+[ всегда стараюсь отвечать как можно быстрее, так что если я не отвечаю, то я занята / нет возможности ]<br>
+<br>
+хочу, чтоб инициатива в общении была на обеих<br>
+[ если вам будет неинтересно со мной общаться, то и я инициативу проявлять не буду ]<br>
+[ если мне будет неинтересно с вами общаться, то я прямо вам об этом скажу ]<br>
+<br>
+сразу говорите триггер темы, которые нельзя затрагивать<br>
+я согласна<br>
+[ онлайн только на дружбу ]<br>
+и<br>
+[ оффлайн на дружбу, fwb, situationships и отношения ]<br>
+<br>
+					  
+                    </div>
+                </div>
+
+                <div class="acc-item">
+                    <button class="acc-btn btn-4">
+                        <span>dni</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                    <div class="acc-content">
+                        
+[для близкого общения]<br>
+<br>
+не совпадают взгляды<br>
+[ гомофобы, фетфобы, расисты ]<br>
+[ антирадфемы, антисы, зетники ]<br>
+[ верующие в бога, религиозные, верующие в псевдонауки, такие как астрология, таро и т.п. ]<br>
+<br>
+про-контакт педофилы;<br>
+про-контакт зоофилы;<br>
+парафилы не по взаимному согласию;<br>
+насильники<br>
+* [ если вы и/или ваш сексуальный партнёр несовершеннолетний, то разница между вами должна быть меньше 2 лет ]<br>
+* [ если вы насилуете животных ]<br>
+* [ если вы парафил, совершающий действия не по согласию с партнёром ]<br>
+* [ если вы совершали изнасилование в любом его проявлении ]<br>
+[ отношусь к ним максимально негативно и сразу баню ]<br>
+<br>
+закрытые / поверхностное общение<br>
+[ если из вас нужно вытягивать слова ]<br>
+[ если вам нужно много времени, чтоб открыться ]<br>
+[ не хочу долго выстраивать контакт с вами ]<br>
+[ для меня в дружбе важны близость и доверие ]<br>
+[ мне не интересны люди о которых я ничего не знаю и которые не интересуются мной ]<br>
+[ простите, но я блять устала от безинициативных в общении людей ]<br>
+<br>
+с дисморфофобией<br>
+[ если вы имеете комплексы / ненавидите себя ]<br>
+[ страдаете дисморфофобией / гендерной дисфорией ]<br>
+<br>
+
+						
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="minimized-tab" id="minimizedTab">
+        <span class="tab-label">
+            <i class="fa-solid fa-chevron-up"></i>
+            SYPHALIS
+        </span>
+        
+    </div>
+
+    <script>
+        const accButtons = document.querySelectorAll('.acc-btn');
+        accButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                item.classList.toggle('active');
+            });
+        });
+
+        const closeBtn = document.getElementById('close-btn');
+        const minimizedTab = document.getElementById('minimizedTab');
+
+
+        closeBtn.addEventListener('click', () => {
+            document.body.classList.add('minimized');
+        });
+
+        minimizedTab.addEventListener('click', () => {
+            document.body.classList.remove('minimized');
+        });
+		
+	document.getElementById('lang-btn').addEventListener('click', function () {
+    location.href = 'syphalis_eng.html';
+});
+    </script>
+
+</body>
+</html>
