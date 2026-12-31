@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/syphalis_eng.html"
+    }
+  ]
+}
